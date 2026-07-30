@@ -1,4 +1,5 @@
 # assistant-global-didactic
+- pip3 install news-fetch translate
 assistant global connecté
 🌍 Assistant Global Connecté
 

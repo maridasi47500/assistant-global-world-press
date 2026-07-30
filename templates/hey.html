@@ -9,9 +9,16 @@ debut de mes mots: bienvenue à assistant global didactic
  <li>{{ x["first_name"]  }}</li>
 
 {% endfor %} 
+<h2># news</h2>
+{% for x in news | reverse %}
+ <li><a href="{{x['url']}}">{{ x["title"]  }}</a></li>
+
+{% endfor %} 
 fin de mes mots : accede a la route /conversation/contact1/contact2 pour avoir tous les messages de 2 contacts, et /post/:id pour opuvoir commenter une publication dun contact
 {% endblock %}
 {% block liens %}
 <a href="/">welcome</a>
-{% endblock %}
+<a href="/downloadarticles">download news</a>
 <a href="/add_one_country"> add one country</a><a href="/add_one_city"> add one city</a><a href="/add_one_location"> add one location</a><a href="/add_one_language"> add one language</a><a href="/add_one_mycontact"> add one mycontact</a><a href="/add_one_message"> add one message</a><a href="/add_one_post"> add one post</a><a href="/add_one_comment"> add one comment</a><a href="/add_one_news"> add one news</a>
+{% endblock %}
+

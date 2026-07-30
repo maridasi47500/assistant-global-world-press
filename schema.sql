@@ -44,7 +44,8 @@ create table if not exists location(
                     );
 create table if not exists language(
         id integer primary key autoincrement,
-        name text
+        name text,
+        short_name text
                     );
 create table if not exists mycontact(
         id integer primary key autoincrement,

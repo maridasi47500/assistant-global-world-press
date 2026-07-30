@@ -1,6 +1,8 @@
-from flask import Flask, render_template, request, session
+from flask import Flask, render_template, request, session, redirect
 import os
+import datetime
 from yourappdb import query_db, get_db
+from mynews import Mynews
 from flask import g
 
 app = Flask(__name__)
@@ -22,10 +24,20 @@ def close_connection(exception):
 @app.route("/")
 def hello_world():
     user = query_db('select * from contacts')
+    news = query_db('select * from news')
     the_username = "anonyme"
     one_user = query_db('select * from contacts where first_name = ?',
                 [the_username], one=True)
-    return render_template("hey.html", users=user, one_user=one_user, the_title="my title")
+    return render_template("hey.html",news=news, users=user, one_user=one_user, the_title="my title")
+@app.route("/conversation/<contact1>/<contact2>")
+def hello_world(contact1, contact2):
+    user = query_db('select mycontacts.*, name, short_name from mycontacts left join language on language.id = mycontacts.language_id where mycontacts.id in (?, ?)', [contact1, contact2])
+    allmessages = query_db('select message.*, contactno1.name = contact1name, contactno2.name as contact2name, languageno1.name as fromlanguage, languageno2.short_name as tolanguage_short, languageno2.name as tolanguage from message left outer join mycontacts mycontactno1 on mycontactno2.id = message.contact2_id left outer join mycontacts mycontactno1 on mycontactno1.id = message.contact1_id left outer join language languageno2 on languageno2.id = mycontactno2.language_id left outer join language languageno1 on languageno1.id = mycontactno1.language_id where mycontactno1.id = ? or mycontactno2 = ?', [contact1, contact2])
+    news = query_db('select * from news')
+    the_username = "anonyme"
+    one_user = query_db('select * from contacts where first_name = ?',
+                [the_username], one=True)
+    return render_template("hey.html",news=news, users=user, one_user=one_user, the_title="my title")
 @app.route("/add_one_country", methods=["GET","POST"])
 def add_one_country():
 
@@ -90,6 +102,16 @@ def add_one_location():
     user = query_db('select * from location')
     one_user = query_db("select * from location limit 1", one=True)
     return render_template("locationform.html", locations=user, one_user=one_user, the_title="add new location", touslescity=touslescity, touslescountry=touslescountry)
+@app.route("/downloadarticles", methods=["GET","POST"])
+def downloadnews():
+    x=Mynews().wow()
+    for y in x:
+        hey={'title': y.title, 'url': y.url, 'created_at': datetime.datetime.now().strftime("%I:%M%p on %B %d, %Y")} 
+        one_user = query_db("insert into news (title,url,created_at) values (:title,:url,:created_at)",hey)
+
+
+
+    return redirect("/")
 
 @app.route("/add_one_language", methods=["GET","POST"])
 def add_one_language():
@@ -100,7 +122,7 @@ def add_one_language():
         hey=dict(request.form)
 
 
-        one_user = query_db("insert into language (name) values (:name)",hey)
+        one_user = query_db("insert into language (name,short_name) values (:name,:short_name)",hey)
         user = query_db('select * from language')
 
         return render_template("languageform.html", languages=user, one_user=one_user, the_title="add new language")
