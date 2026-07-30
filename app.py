@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, session, redirect
 import os
+from mytranslator import Mytranslator
 import datetime
 from yourappdb import query_db, get_db
 from mynews import Mynews
@@ -29,15 +30,22 @@ def hello_world():
     one_user = query_db('select * from contacts where first_name = ?',
                 [the_username], one=True)
     return render_template("hey.html",news=news, users=user, one_user=one_user, the_title="my title")
+
 @app.route("/conversation/<contact1>/<contact2>")
-def hello_world(contact1, contact2):
-    user = query_db('select mycontacts.*, name, short_name from mycontacts left join language on language.id = mycontacts.language_id where mycontacts.id in (?, ?)', [contact1, contact2])
-    allmessages = query_db('select message.*, contactno1.name = contact1name, contactno2.name as contact2name, languageno1.name as fromlanguage, languageno2.short_name as tolanguage_short, languageno2.name as tolanguage from message left outer join mycontacts mycontactno1 on mycontactno2.id = message.contact2_id left outer join mycontacts mycontactno1 on mycontactno1.id = message.contact1_id left outer join language languageno2 on languageno2.id = mycontactno2.language_id left outer join language languageno1 on languageno1.id = mycontactno1.language_id where mycontactno1.id = ? or mycontactno2 = ?', [contact1, contact2])
+def conversation_contact(contact1, contact2):
+    user = query_db('select mycontact.*, language.name languagename, language.short_name from mycontact left join language on language.id = mycontact.language_id where mycontact.id in (?, ?)', [contact1, contact2])
+    allmymessages = query_db('select message.*, mycontactno1.name as contact1name, mycontactno2.name as contact2name, languageno1.name as fromlanguage, languageno2.short_name as tolanguage_short, languageno2.name as tolanguage from message left outer join mycontact mycontactno2 on mycontactno2.id = message.mycontact2_id left outer join mycontact mycontactno1 on mycontactno1.id = message.mycontact1_id left outer join language languageno2 on languageno2.id = mycontactno2.language_id left outer join language languageno1 on languageno1.id = mycontactno1.language_id where (mycontactno1.id = ? and mycontactno2.id = ?) or (mycontactno2.id = ? and mycontactno1.id = ?)', [contact1, contact2, contact1, contact2])
+    allmessages=[]
+    for x in allmymessages:
+        y=dict(x)
+        y["translation"]=Mytranslator(x["tolanguage_short"]).translate(x["content"])
+        allmessages.append(y)
     news = query_db('select * from news')
     the_username = "anonyme"
     one_user = query_db('select * from contacts where first_name = ?',
                 [the_username], one=True)
-    return render_template("hey.html",news=news, users=user, one_user=one_user, the_title="my title")
+    return render_template("allmessages.html",news=news, users=user, one_user=one_user, the_title="my title", allmessages=allmessages)
+
 @app.route("/add_one_country", methods=["GET","POST"])
 def add_one_country():
 
@@ -106,7 +114,8 @@ def add_one_location():
 def downloadnews():
     x=Mynews().wow()
     for y in x:
-        hey={'title': y.title, 'url': y.url, 'created_at': datetime.datetime.now().strftime("%I:%M%p on %B %d, %Y")} 
+        hey={'title': x[y]['title'], 'url': x[y]['url'], 'created_at': datetime.datetime.now().strftime("%I:%M%p on %B %d, %Y")} 
+        print(hey)
         one_user = query_db("insert into news (title,url,created_at) values (:title,:url,:created_at)",hey)
 
 
@@ -173,14 +182,16 @@ def add_one_message():
 
 
         one_user = query_db("insert into message (mycontact1_id,mycontact2_id,content) values (:mycontact1_id,:mycontact2_id,:content)",hey)
-        user = query_db('select * from message')
+        mycontacts = query_db('select * from mycontact')
+        user = query_db('select message.*, contactno1.name as contactno1name, contactno2.name as contactno2name from message left outer join mycontact contactno2 on contactno2.id = message.mycontact2_id left outer join mycontact contactno1 on contactno1.id = message.mycontact1_id group by message.mycontact1_id, message.mycontact2_id ')
 
-        return render_template("messageform.html", messages=user, one_user=one_user, the_title="add new message")
+        return render_template("messageform.html", messages=user, one_user=one_user, the_title="add new message", mycontacts=mycontacts)
 
+    user = query_db('select message.*, contactno1.name as contactno1name, contactno2.name as contactno2name from message left outer join mycontact contactno2 on contactno2.id = message.mycontact2_id left outer join mycontact contactno1 on contactno1.id = message.mycontact1_id group by message.mycontact1_id, message.mycontact2_id ')
 
-    user = query_db('select * from message')
+    mycontacts = query_db('select * from mycontact')
     one_user = query_db("select * from message limit 1", one=True)
-    return render_template("messageform.html", messages=user, one_user=one_user, the_title="add new message")
+    return render_template("messageform.html", messages=user, one_user=one_user, the_title="add new message", mycontacts=mycontacts)
 
 @app.route("/add_one_post", methods=["GET","POST"])
 def add_one_post():

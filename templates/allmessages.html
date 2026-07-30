@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block content %}<h1>tous les messages</h1>
+
+{% for msg in allmessages %}
+<div>
+<div>
+<p>
+{{ msg["contact1name"] }}
+{{ msg["contact2name"] }}
+</p>
+<p>
+from {{ msg["fromlanguage"] }}
+to {{ msg["tolanguage"] }} ({{ msg["tolanguage_short"] }})
+</p>
+<p>
+message : {{ msg["content"] }}
+</p>
+<p>
+translation : {{ msg["translation"] }}
+</p>
+</div>
+</div>
+{% endfor %}
+{% endblock %}

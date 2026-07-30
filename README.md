@@ -1,5 +1,7 @@
 # assistant-global-didactic
-- pip3 install news-fetch translate
+- pip3 install newspaper4k translate
+ - Install lxml[html-clean] or lxml_html_clean directly.
+
 assistant global connecté
 🌍 Assistant Global Connecté
 
