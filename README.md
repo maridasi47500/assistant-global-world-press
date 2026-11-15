@@ -84,3 +84,5 @@ des alertes personnalisées, et créer un carnet d’adresses intelligent.
 | gps | oui |
 | images creees | non |
 | libraries python/gem rails speciales | oui |
+
+![alt text](./static/94alq1lt.png)
