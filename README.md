@@ -1,4 +1,6 @@
 # assistant-global-didactic
+
+- des gens font la une des journaux de tous les pays et font le projet/sport ensemble en voyageant
 - pip3 install newspaper4k translate
  - Install lxml[html-clean] or lxml_html_clean directly.
 
